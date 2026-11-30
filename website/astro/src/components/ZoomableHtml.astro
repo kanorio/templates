@@ -1,0 +1,43 @@
+---
+// src/components/ZoomableHtml.astro
+// `contentHtml` with a zoom view on the images the site owner marked with `data-kanorio-lightbox` (never an image inside a link)
+interface Props {
+  html: string;
+}
+const { html } = Astro.props;
+---
+
+<div data-zoomable set:html={html} />
+<dialog data-zoom-view aria-label="Image" style="padding: 0; border: 0; max-width: 95vw; max-height: 95vh; background: transparent">
+  <img alt="" style="display: block; max-width: 95vw; max-height: 95vh; object-fit: contain" />
+</dialog>
+
+<script>
+  import { image } from "@kanorio/sdk";
+
+  const MARKED = 'img[data-kanorio-lightbox="true"]';
+  for (const body of document.querySelectorAll<HTMLElement>("[data-zoomable]")) {
+    const view = body.nextElementSibling as HTMLDialogElement;
+    const zoomed = view.querySelector("img")!;
+    const open = (target: EventTarget | null) => {
+      const img = target instanceof Element ? target.closest<HTMLImageElement>(MARKED) : null;
+      if (!img) return false;
+      // A larger size of the same image from Kanorio's image host
+      zoomed.src = image.url(img.currentSrc || img.src, { width: 2400 });
+      zoomed.alt = img.alt;
+      view.showModal();
+      return true;
+    };
+    // The marked images can be reached and used from the keyboard
+    for (const img of body.querySelectorAll<HTMLImageElement>(MARKED)) {
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.style.cursor = "zoom-in";
+    }
+    body.addEventListener("click", (event) => open(event.target));
+    body.addEventListener("keydown", (event) => {
+      if ((event.key === "Enter" || event.key === " ") && open(event.target)) event.preventDefault();
+    });
+    view.addEventListener("click", () => view.close());
+  }
+</script>

@@ -1,0 +1,46 @@
+---
+// src/pages/[...lang]/search.astro
+import Base from "../../layouts/Base.astro";
+import { localeOf } from "../../lib/locales";
+import { hitHref, searchSite } from "../../lib/search";
+
+const MESSAGES = {
+  too_short: "Type at least three letters or digits, or two Chinese, Japanese, Korean or Thai characters.",
+  too_long: "Use 100 characters or fewer.",
+  unavailable: "Search is not available right now. Try again in a moment.",
+};
+
+const locale = localeOf(Astro.params.lang);
+if (!locale) return Astro.rewrite("/404");
+const q = (Astro.url.searchParams.get("q") ?? "").trim();
+const result = q ? await searchSite(q, locale) : null;
+---
+
+<!-- A results page is not a page of its own for search engines -->
+<Base title="Search" noindex locale={locale}>
+  <h1>Search</h1>
+  <!-- The form sends to the address the visitor is on (/search or /es/search), so it searches in that language -->
+  <form role="search">
+    <input type="search" name="q" value={q} aria-label="Search the site" maxlength="100" required />
+    <button type="submit">Search</button>
+  </form>
+  {result && !result.ok && <p>{MESSAGES[result.reason]}</p>}
+  {
+    result?.ok && (
+      <>
+        <p>{result.total === 1 ? "1 result" : `${result.total} results`}</p>
+        <ul>
+          {result.hits.map((hit) => {
+            const href = hitHref(hit);
+            return (
+              <li>
+                {href ? <a href={href}>{hit.title}</a> : hit.title}
+                {hit.snippet && <p>{hit.snippet}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    )
+  }
+</Base>

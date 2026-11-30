@@ -1,0 +1,20 @@
+---
+// src/pages/contact.astro
+import Base from "../layouts/Base.astro";
+
+// The id of a form in the Kanorio dashboard (Marketing › Forms). A form id is not a secret
+const formId = import.meta.env.PUBLIC_KANORIO_CONTACT_FORM_ID;
+---
+
+<Base title="Contact">
+  <h1>Contact</h1>
+  {
+    formId ? (
+      // The form element draws every question type, checks answers as they are typed, runs the site's bot check and submits
+      // from the browser with no key, as hosted Kanorio sites do. Add your domain under allowed origins on the site's Frontend page
+      <kanorio-form site-url={import.meta.env.PUBLIC_KANORIO_SITE_URL} form-id={formId} />
+    ) : (
+      <p>Set PUBLIC_KANORIO_CONTACT_FORM_ID to show the contact form.</p>
+    )
+  }
+</Base>

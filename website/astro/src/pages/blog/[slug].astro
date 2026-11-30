@@ -1,0 +1,34 @@
+---
+// src/pages/blog/[slug].astro
+import { image, seoMetadata } from "@kanorio/sdk";
+import KanorioImage from "../../components/KanorioImage.astro";
+import ZoomableHtml from "../../components/ZoomableHtml.astro";
+import Base from "../../layouts/Base.astro";
+import { kanorio } from "../../lib/kanorio";
+import { siteInfo } from "../../lib/site";
+import type { KanorioCollectionsMap } from "../../types/kanorio";
+
+const [data, site] = await Promise.all([
+  kanorio<KanorioCollectionsMap["blog"]["single"]>(
+    `/collections/blog/items/${encodeURIComponent(Astro.params.slug ?? "")}?expand=authors,categories&formats=html`,
+    Astro.cookies
+  ),
+  siteInfo(Astro.cookies),
+]);
+if (!data) return Astro.rewrite("/404");
+const { item, assets } = data;
+// The cover is optional. It is an asset id: `assets` has its URL, size, alt text and blurred preview
+const cover = image.resolve(item.fieldData.cover_image, assets);
+// Title, description, canonical, robots and the share image, by the rules the hosted site uses. The share image is
+// `fieldData.share_image`: Kanorio has picked it and cropped it the way the author framed it
+// Canonical and share links use the front end's address from Kanorio; until the owner enters it, the address this request came in on
+const seo = seoMetadata(item, { siteUrl: site.homeUrl ?? Astro.url.origin });
+---
+
+<Base seo={seo}>
+  <article>
+    <h1>{item.fieldData.title}</h1>
+    {cover && <KanorioImage image={cover} sizes="(min-width: 800px) 768px, 100vw" />}
+    {item.contentHtml && <ZoomableHtml html={item.contentHtml} />}
+  </article>
+</Base>

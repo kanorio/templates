@@ -1,0 +1,41 @@
+---
+// src/pages/[...lang]/blog/index.astro
+import { image } from "@kanorio/sdk";
+import KanorioImage from "../../../components/KanorioImage.astro";
+import Base from "../../../layouts/Base.astro";
+import { kanorio } from "../../../lib/kanorio";
+import { href, localeOf, withLocale } from "../../../lib/locales";
+import type { KanorioCollectionsMap } from "../../../types/kanorio";
+
+const locale = localeOf(Astro.params.lang);
+if (!locale) return Astro.rewrite("/404");
+// A post without a translation comes in the primary language, under this language's address
+const page = await kanorio<KanorioCollectionsMap["blog"]["list"]>(
+  withLocale("/collections/blog/items?sort=-publishedAt&limit=20&fields=title,excerpt,cover_image,share_image", locale),
+  Astro.cookies
+);
+---
+
+<Base title="Blog" locale={locale}>
+  <ul>
+    {
+      page?.data.map((post) => {
+        // The cover the author picked. A post without one shows its share image,
+        // unless that is the title card Kanorio generates: it repeats the title the card already shows
+        const cover = image.resolve(post.fieldData.cover_image, page.assets);
+        const share = post.fieldData.share_image;
+        const picture = cover ?? (share && share.source !== "title_card" ? image.resolve(share.url, null, { alt: share.alt }) : undefined);
+        return (
+          <li>
+            {picture && (
+              <div style="aspect-ratio: 16 / 9">
+                <KanorioImage image={picture} sizes="(min-width: 768px) 33vw, 100vw" cover />
+              </div>
+            )}
+            <a href={post.path ?? href(`/blog/${post.slug}`, locale)}>{post.fieldData.title}</a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</Base>

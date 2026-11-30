@@ -1,0 +1,47 @@
+---
+// src/pages/[...lang]/index.astro
+import { buildAlternates, image } from "@kanorio/sdk";
+import KanorioImage from "../../components/KanorioImage.astro";
+import Base from "../../layouts/Base.astro";
+import { kanorio } from "../../lib/kanorio";
+import { SITE, href, localeOf, withLocale } from "../../lib/locales";
+import { siteInfo } from "../../lib/site";
+import type { KanorioCollectionsMap } from "../../types/kanorio";
+
+// `[...lang]` is empty for the primary language and the prefix for the others: one file serves every language
+const locale = localeOf(Astro.params.lang);
+if (!locale) return Astro.rewrite("/404");
+const [home, posts, projects, site] = await Promise.all([
+  kanorio<KanorioCollectionsMap["home"]["single"]>(withLocale("/collections/home/item", locale), Astro.cookies),
+  kanorio<KanorioCollectionsMap["blog"]["list"]>(withLocale("/collections/blog/items?sort=-publishedAt&limit=3&fields=title", locale), Astro.cookies),
+  kanorio<KanorioCollectionsMap["projects"]["list"]>(withLocale("/collections/projects/items?sort=-publishedAt&limit=3&fields=name,summary", locale), Astro.cookies),
+  siteInfo(locale, Astro.cookies),
+]);
+const hero = home ? image.resolve(home.item.fieldData.hero, home.assets) : undefined;
+// The home page exists in every language: canonical and hreflang for each.
+// Canonical and hreflang use the front end's address from Kanorio; until the owner enters it, the address this request came in on
+const alternates = buildAlternates({ siteUrl: site.homeUrl ?? Astro.url.origin, site: SITE, path: "/", requestLocale: locale, availableLocales: "all" });
+---
+
+<Base locale={locale} alternates={alternates}>
+  {
+    home && (
+      <header>
+        <h1>{home.item.fieldData.headline}</h1>
+        {home.item.fieldData.intro && <p>{home.item.fieldData.intro}</p>}
+        {hero && <KanorioImage image={hero} sizes="100vw" eager />}
+      </header>
+    )
+  }
+  <section>
+    <ul>
+      {/* `path` already has this language's prefix and slug */}
+      {projects?.data.map((project) => <li><a href={project.path ?? href(`/projects/${project.slug}`, locale)}>{project.fieldData.name}</a></li>)}
+    </ul>
+  </section>
+  <section>
+    <ul>
+      {posts?.data.map((post) => <li><a href={post.path ?? href(`/blog/${post.slug}`, locale)}>{post.fieldData.title}</a></li>)}
+    </ul>
+  </section>
+</Base>

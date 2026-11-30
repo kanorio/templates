@@ -1,0 +1,42 @@
+{
+  "cformexamplecontact000001": {
+    "id": "cformexamplecontact000001",
+    "name": "Contact",
+    "description": "Tell us about your project and we will reply within two working days.",
+    "status": "ACTIVE",
+    "fields": [
+      {
+        "id": "name",
+        "label": "Name",
+        "required": true,
+        "type": "short_text"
+      },
+      {
+        "id": "email",
+        "label": "Email",
+        "required": true,
+        "contactMapping": "email",
+        "type": "email"
+      },
+      {
+        "id": "message",
+        "label": "Message",
+        "required": true,
+        "type": "long_text"
+      }
+    ],
+    "settings": {
+      "marketingConsent": "off",
+      "limitOnePerContact": false,
+      "saveProgress": false,
+      "replyKind": "general",
+      "hiddenFields": []
+    },
+    "submissionCount": 0,
+    "consentTextId": null,
+    "consentText": null,
+    "redirectUrl": null,
+    "defaultPhoneCountry": "US",
+    "timezone": "UTC"
+  }
+}

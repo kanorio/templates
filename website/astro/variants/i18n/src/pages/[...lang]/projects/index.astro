@@ -1,0 +1,41 @@
+---
+// src/pages/[...lang]/projects/index.astro
+import { image } from "@kanorio/sdk";
+import KanorioImage from "../../../components/KanorioImage.astro";
+import Base from "../../../layouts/Base.astro";
+import { kanorio } from "../../../lib/kanorio";
+import { href, localeOf, withLocale } from "../../../lib/locales";
+import type { KanorioCollectionsMap } from "../../../types/kanorio";
+
+// One page of up to 50 items. To read every item, use listAllWithAssets from @kanorio/sdk: it follows nextCursor and merges
+// the `assets` of every page, so each cover still resolves
+const locale = localeOf(Astro.params.lang);
+if (!locale) return Astro.rewrite("/404");
+const page = await kanorio<KanorioCollectionsMap["projects"]["list"]>(
+  withLocale("/collections/projects/items?sort=-publishedAt&limit=50&fields=name,summary,cover", locale),
+  Astro.cookies
+);
+---
+
+<Base title="Projects" locale={locale}>
+  <ul>
+    {
+      page?.data.map((project) => {
+        const cover = image.resolve(project.fieldData.cover, page.assets);
+        return (
+          <li>
+            {cover && (
+              // A 4:3 card: CSS crops the image around the owner's focal point
+              <div style="aspect-ratio: 4 / 3">
+                <KanorioImage image={cover} sizes="(min-width: 768px) 33vw, 100vw" cover />
+              </div>
+            )}
+            {/* `path` comes from the collection's pathTemplate, with this language's prefix and slug: link to it */}
+            <a href={project.path ?? href(`/projects/${project.slug}`, locale)}>{project.fieldData.name}</a>
+            {project.fieldData.summary && <p>{project.fieldData.summary}</p>}
+          </li>
+        );
+      })
+    }
+  </ul>
+</Base>

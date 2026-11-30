@@ -1,0 +1,118 @@
+{
+  "id": "ws_example123",
+  "name": "Example",
+  "description": "A brand and content website built on Kanorio.",
+  "locale": "en",
+  "primaryLocale": "en",
+  "locales": [
+    {
+      "locale": "en",
+      "isPrimary": true,
+      "label": "English",
+      "pathPrefix": null
+    },
+    {
+      "locale": "es",
+      "isPrimary": false,
+      "label": "Español",
+      "pathPrefix": "es"
+    }
+  ],
+  "resolvedLocale": "en",
+  "timezone": "UTC",
+  "currency": "USD",
+  "frontendMode": "HEADLESS",
+  "homeUrl": "https://www.example.com",
+  "publicVersion": "v1",
+  "brand": {
+    "displayName": "Example",
+    "logo": {
+      "light": null,
+      "dark": null
+    },
+    "colors": {
+      "primary": {
+        "light": {
+          "background": "#1F6FEB",
+          "foreground": "#ffffff"
+        },
+        "dark": {
+          "background": "#58A6FF",
+          "foreground": "#000000"
+        }
+      }
+    },
+    "cornerRadius": "soft",
+    "colorScheme": "system",
+    "radius": {
+      "sm": "8px",
+      "md": "12px",
+      "lg": "16px",
+      "xl": "24px",
+      "2xl": "36px",
+      "3xl": "1.5rem",
+      "card": "36px",
+      "media": "48px",
+      "button": "9999px"
+    },
+    "typography": {
+      "bodyEnFontId": "ubuntu",
+      "bodyZhHantFontId": "noto-sans-tc",
+      "bodyZhHansFontId": "noto-sans-sc",
+      "bodyJaFontId": "noto-sans-jp",
+      "bodyKoFontId": "noto-sans-kr"
+    },
+    "fonts": [
+      {
+        "id": "ubuntu",
+        "family": "'Ubuntu', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "stylesheetUrl": "https://fonts.kanorio.com/google/css/ubuntu.css",
+        "locales": [
+          "en"
+        ]
+      },
+      {
+        "id": "noto-sans-tc",
+        "family": "'Noto Sans TC', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "stylesheetUrl": "https://fonts.kanorio.com/google/css/noto-sans-tc.css",
+        "locales": [
+          "zh-Hant"
+        ]
+      },
+      {
+        "id": "noto-sans-sc",
+        "family": "'Noto Sans SC', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "stylesheetUrl": "https://fonts.kanorio.com/google/css/noto-sans-sc.css",
+        "locales": [
+          "zh-Hans"
+        ]
+      },
+      {
+        "id": "noto-sans-jp",
+        "family": "'Noto Sans JP', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "stylesheetUrl": "https://fonts.kanorio.com/google/css/noto-sans-jp.css",
+        "locales": [
+          "ja"
+        ]
+      },
+      {
+        "id": "noto-sans-kr",
+        "family": "'Noto Sans KR', -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "stylesheetUrl": "https://fonts.kanorio.com/google/css/noto-sans-kr.css",
+        "locales": [
+          "ko"
+        ]
+      }
+    ]
+  },
+  "customerAccess": {
+    "showNavEntry": false,
+    "allowSignup": false,
+    "methods": []
+  },
+  "botProtection": {
+    "provider": "kanorio",
+    "recaptchaVersion": null,
+    "entries": {}
+  }
+}

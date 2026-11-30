@@ -1,0 +1,460 @@
+[
+  {
+    "key": "projects",
+    "displayName": "Projects",
+    "singularName": "Project",
+    "description": "Work or services, each with a page of its own.",
+    "kind": "custom",
+    "titleFieldId": "name",
+    "singleton": false,
+    "fields": [
+      {
+        "id": "name",
+        "name": "Name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "id": "summary",
+        "name": "Summary",
+        "required": false,
+        "help": "One or two sentences for cards and search results.",
+        "type": "text"
+      },
+      {
+        "id": "cover",
+        "name": "Cover",
+        "required": false,
+        "type": "image"
+      },
+      {
+        "id": "sections",
+        "name": "Sections",
+        "required": false,
+        "help": "The page body: text and image blocks in order.",
+        "type": "json",
+        "schema": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "text"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "text"
+                  },
+                  "heading": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "image"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "image"
+                  },
+                  "image": {
+                    "type": "string",
+                    "pattern": "^asset:"
+                  },
+                  "caption": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "tsType": "Array<{ type: \"text\"; heading?: string; text: string; } | { type: \"image\"; image: string; caption?: string; }>"
+      }
+    ],
+    "virtualFields": [
+      {
+        "id": "seo",
+        "scope": "fieldData",
+        "tsType": "{ /** Search result title: the one the site owner wrote, else the item's title. Never includes the site name. */ title: string | null; /** Search result description: the one the site owner wrote, else the text of the collection's seoDescriptionFieldId (plain text, at most 300 characters). */ description: string | null; /** Canonical URL override, when the site owner set one. Applies to the primary language only. */ canonical: string | null; robotsIndex: \"index\" | \"noindex\"; robotsFollow: \"follow\" | \"nofollow\"; }",
+        "description": "The item's search engine metadata with the fallbacks applied, in the language of the response. Pass the item to seoMetadata from @kanorio/sdk. Items set to noindex are left out of the sitemap, IndexNow and llms.txt. Edited in the dashboard (SEO > Pages) or with items.update_seo."
+      }
+    ],
+    "itemCount": 0,
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "home",
+    "displayName": "Home page",
+    "singularName": "Home page",
+    "description": "The words at the top of the home page.",
+    "kind": "custom",
+    "titleFieldId": "headline",
+    "singleton": true,
+    "fields": [
+      {
+        "id": "headline",
+        "name": "Headline",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "id": "intro",
+        "name": "Introduction",
+        "required": false,
+        "type": "text"
+      },
+      {
+        "id": "hero",
+        "name": "Hero image",
+        "required": false,
+        "type": "image"
+      }
+    ],
+    "itemCount": 0,
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "blog_categories",
+    "displayName": "Blog categories",
+    "singularName": "Category",
+    "description": "Categories for blog posts. Managed from the Blog settings page.",
+    "kind": "system",
+    "titleFieldId": "name",
+    "singleton": false,
+    "fields": [
+      {
+        "id": "name",
+        "name": "Name",
+        "type": "text",
+        "required": true,
+        "max": 120
+      },
+      {
+        "id": "description",
+        "name": "Description",
+        "type": "rich_text",
+        "required": false,
+        "max": 2000
+      },
+      {
+        "id": "sort_order",
+        "name": "Sort order",
+        "type": "number",
+        "required": false,
+        "integer": true
+      },
+      {
+        "id": "counts",
+        "name": "Counts",
+        "type": "json",
+        "required": false,
+        "help": "{ posts: number } (published post count)",
+        "tsType": "{ posts: number }"
+      },
+      {
+        "id": "seo",
+        "name": "SEO",
+        "type": "json",
+        "required": false,
+        "help": "title, description, ogImage, robots, canonical",
+        "tsType": "{ /** SEO title. Filled with the item's own title when the author left it empty; never includes the site name. */ title: string | null; description: string | null; keywords: string[] | null; /** Share image the author chose, as stored: an asset id (look it up in `assets`) or a full URL. For `og:image` use `fieldData.share_image`, which is cropped and has the fallbacks applied. */ ogImage: string | null; ogImageAlt: string | null; ogTitle: string | null; ogDescription: string | null; /** Canonical URL override, when the author set one. */ canonical: string | null; robotsIndex: \"index\" | \"noindex\"; robotsFollow: \"follow\" | \"nofollow\"; twitterCard: \"summary\" | \"summary_large_image\"; /** Title card Kanorio generates from the title (a full URL). `fieldData.share_image` falls back to it. */ autoOgImage: string | null; [key: string]: unknown; }"
+      }
+    ],
+    "virtualFields": [
+      {
+        "id": "counts",
+        "scope": "fieldData",
+        "tsType": "{ posts: number }",
+        "description": "Number of published posts in this category."
+      },
+      {
+        "id": "share_image",
+        "scope": "fieldData",
+        "tsType": "{ url: string; alt: string | null; source: \"chosen\" | \"cover\" | \"title_card\" | \"body_image\"; width: number | null; height: number | null } | null",
+        "description": "The image to use as og:image, ready to use: the share image chosen for this page (cropped to 1200x630 the way it was framed), else the title card Kanorio generates. null when there is none. Same image the hosted site uses. source says where the image came from: chosen (the share image the author picked), cover, title_card (generated by Kanorio from the title) or body_image (the first image in the body). When you use share_image as a thumbnail on a list card, skip title_card: the card already shows the title. width and height are the pixel size url delivers, for og:image:width and og:image:height: 1200x630 for a title card or a cropped image, or the largest box of that shape the image holds when the image (or the part the author framed) is smaller; null for an external URL or an SVG. To resize, pass url to imageUrl, srcSet or kanorioImageLoader from @kanorio/sdk: they keep the author's crop."
+      }
+    ],
+    "itemCount": 0,
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "blog_tags",
+    "displayName": "Blog tags",
+    "singularName": "Tag",
+    "description": "Tags for blog posts. Managed from the Blog settings page.",
+    "kind": "system",
+    "titleFieldId": "name",
+    "singleton": false,
+    "fields": [
+      {
+        "id": "name",
+        "name": "Name",
+        "type": "text",
+        "required": true,
+        "max": 80
+      },
+      {
+        "id": "counts",
+        "name": "Counts",
+        "type": "json",
+        "required": false,
+        "help": "{ posts: number } (published post count)",
+        "tsType": "{ posts: number }"
+      },
+      {
+        "id": "seo",
+        "name": "SEO",
+        "type": "json",
+        "required": false,
+        "tsType": "{ /** SEO title. Filled with the item's own title when the author left it empty; never includes the site name. */ title: string | null; description: string | null; keywords: string[] | null; /** Share image the author chose, as stored: an asset id (look it up in `assets`) or a full URL. For `og:image` use `fieldData.share_image`, which is cropped and has the fallbacks applied. */ ogImage: string | null; ogImageAlt: string | null; ogTitle: string | null; ogDescription: string | null; /** Canonical URL override, when the author set one. */ canonical: string | null; robotsIndex: \"index\" | \"noindex\"; robotsFollow: \"follow\" | \"nofollow\"; twitterCard: \"summary\" | \"summary_large_image\"; /** Title card Kanorio generates from the title (a full URL). `fieldData.share_image` falls back to it. */ autoOgImage: string | null; [key: string]: unknown; }"
+      }
+    ],
+    "virtualFields": [
+      {
+        "id": "counts",
+        "scope": "fieldData",
+        "tsType": "{ posts: number }",
+        "description": "Number of published posts with this tag."
+      },
+      {
+        "id": "share_image",
+        "scope": "fieldData",
+        "tsType": "{ url: string; alt: string | null; source: \"chosen\" | \"cover\" | \"title_card\" | \"body_image\"; width: number | null; height: number | null } | null",
+        "description": "The image to use as og:image, ready to use: the share image chosen for this page (cropped to 1200x630 the way it was framed), else the title card Kanorio generates. null when there is none. Same image the hosted site uses. source says where the image came from: chosen (the share image the author picked), cover, title_card (generated by Kanorio from the title) or body_image (the first image in the body). When you use share_image as a thumbnail on a list card, skip title_card: the card already shows the title. width and height are the pixel size url delivers, for og:image:width and og:image:height: 1200x630 for a title card or a cropped image, or the largest box of that shape the image holds when the image (or the part the author framed) is smaller; null for an external URL or an SVG. To resize, pass url to imageUrl, srcSet or kanorioImageLoader from @kanorio/sdk: they keep the author's crop."
+      }
+    ],
+    "itemCount": 0,
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "authors",
+    "displayName": "Authors",
+    "singularName": "Author",
+    "description": "People who write posts or teach courses (deliverables). One shared list: blog posts reference them as authors, deliverables as instructors. Managed from the Blog settings page or a deliverable's settings.",
+    "kind": "system",
+    "titleFieldId": "name",
+    "singleton": false,
+    "fields": [
+      {
+        "id": "name",
+        "name": "Name",
+        "type": "text",
+        "required": true,
+        "max": 120
+      },
+      {
+        "id": "title",
+        "name": "Title",
+        "type": "text",
+        "required": false,
+        "max": 120,
+        "help": "Job title or credential shown next to the name, e.g. Head Chef"
+      },
+      {
+        "id": "avatar",
+        "name": "Avatar",
+        "type": "image",
+        "required": false
+      },
+      {
+        "id": "bio",
+        "name": "Bio",
+        "type": "rich_text",
+        "required": false,
+        "max": 2000
+      },
+      {
+        "id": "url",
+        "name": "Website",
+        "type": "url",
+        "required": false
+      },
+      {
+        "id": "counts",
+        "name": "Counts",
+        "type": "json",
+        "required": false,
+        "help": "{ posts: number } (published post count)",
+        "tsType": "{ posts: number }"
+      },
+      {
+        "id": "seo",
+        "name": "SEO",
+        "type": "json",
+        "required": false,
+        "tsType": "{ /** SEO title. Filled with the item's own title when the author left it empty; never includes the site name. */ title: string | null; description: string | null; keywords: string[] | null; /** Share image the author chose, as stored: an asset id (look it up in `assets`) or a full URL. For `og:image` use `fieldData.share_image`, which is cropped and has the fallbacks applied. */ ogImage: string | null; ogImageAlt: string | null; ogTitle: string | null; ogDescription: string | null; /** Canonical URL override, when the author set one. */ canonical: string | null; robotsIndex: \"index\" | \"noindex\"; robotsFollow: \"follow\" | \"nofollow\"; twitterCard: \"summary\" | \"summary_large_image\"; /** Title card Kanorio generates from the title (a full URL). `fieldData.share_image` falls back to it. */ autoOgImage: string | null; [key: string]: unknown; }"
+      }
+    ],
+    "virtualFields": [
+      {
+        "id": "counts",
+        "scope": "fieldData",
+        "tsType": "{ posts: number }",
+        "description": "Number of published posts by this person. Courses they teach: GET /api/v1/products?author=<slug>."
+      },
+      {
+        "id": "share_image",
+        "scope": "fieldData",
+        "tsType": "{ url: string; alt: string | null; source: \"chosen\" | \"cover\" | \"title_card\" | \"body_image\"; width: number | null; height: number | null } | null",
+        "description": "The image to use as og:image, ready to use: the share image chosen for this page (cropped to 1200x630 the way it was framed), else the title card Kanorio generates. null when there is none. Same image the hosted site uses. source says where the image came from: chosen (the share image the author picked), cover, title_card (generated by Kanorio from the title) or body_image (the first image in the body). When you use share_image as a thumbnail on a list card, skip title_card: the card already shows the title. width and height are the pixel size url delivers, for og:image:width and og:image:height: 1200x630 for a title card or a cropped image, or the largest box of that shape the image holds when the image (or the part the author framed) is smaller; null for an external URL or an SVG. To resize, pass url to imageUrl, srcSet or kanorioImageLoader from @kanorio/sdk: they keep the author's crop."
+      }
+    ],
+    "itemCount": 0,
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "blog",
+    "displayName": "Blog",
+    "singularName": "Post",
+    "description": "Blog posts. The full editor, categories, SEO and RSS settings live on the Blog page; this collection exposes the same data to the Content Delivery API and the collections API.",
+    "kind": "system",
+    "titleFieldId": "title",
+    "singleton": false,
+    "fields": [
+      {
+        "id": "title",
+        "name": "Title",
+        "type": "text",
+        "required": true,
+        "max": 200
+      },
+      {
+        "id": "excerpt",
+        "name": "Excerpt",
+        "type": "text",
+        "required": false,
+        "max": 1000
+      },
+      {
+        "id": "content",
+        "name": "Content",
+        "type": "rich_text",
+        "required": false
+      },
+      {
+        "id": "cover_image",
+        "name": "Cover image",
+        "type": "image",
+        "required": false,
+        "tsDoc": "The cover the author picked for this post: an asset id (look it up in `assets` for the URL, size, alt text and focus point), or null when the author did not pick one. It is never derived from the share image or the body. For `og:image` use `share_image`, which already falls back to this cover."
+      },
+      {
+        "id": "authors",
+        "name": "Authors",
+        "type": "multi_reference",
+        "required": false,
+        "targetCollectionKey": "authors"
+      },
+      {
+        "id": "categories",
+        "name": "Categories",
+        "type": "multi_reference",
+        "required": false,
+        "targetCollectionKey": "blog_categories"
+      },
+      {
+        "id": "tags",
+        "name": "Tags",
+        "type": "multi_reference",
+        "required": false,
+        "targetCollectionKey": "blog_tags"
+      },
+      {
+        "id": "reading_time_min",
+        "name": "Reading time (min)",
+        "type": "number",
+        "required": false,
+        "integer": true,
+        "min": 0
+      },
+      {
+        "id": "show_toc",
+        "name": "Show table of contents",
+        "type": "boolean",
+        "required": false,
+        "default": true
+      },
+      {
+        "id": "seo",
+        "name": "SEO",
+        "type": "json",
+        "required": false,
+        "help": "title, description, keywords, ogImage, ogTitle, ogDescription, canonical, robotsIndex, robotsFollow, twitterCard",
+        "tsType": "{ /** SEO title. Filled with the item's own title when the author left it empty; never includes the site name. */ title: string | null; description: string | null; keywords: string[] | null; /** Share image the author chose, as stored: an asset id (look it up in `assets`) or a full URL. For `og:image` use `fieldData.share_image`, which is cropped and has the fallbacks applied. */ ogImage: string | null; ogImageAlt: string | null; ogTitle: string | null; ogDescription: string | null; /** Canonical URL override, when the author set one. */ canonical: string | null; robotsIndex: \"index\" | \"noindex\"; robotsFollow: \"follow\" | \"nofollow\"; twitterCard: \"summary\" | \"summary_large_image\"; /** Title card Kanorio generates from the title (a full URL). `fieldData.share_image` falls back to it. */ autoOgImage: string | null; [key: string]: unknown; }"
+      }
+    ],
+    "virtualFields": [
+      {
+        "id": "primary_author",
+        "scope": "fieldData",
+        "tsType": "string | null",
+        "description": "Primary author item id (first entry of authors; also expanded in expanded.primary_author when ?expand=authors or ?expand=primary_author)."
+      },
+      {
+        "id": "primary_category",
+        "scope": "fieldData",
+        "tsType": "string | null",
+        "description": "Primary category item id (from primaryCategoryId or first entry of categories; also expanded in expanded.primary_category when ?expand=categories or ?expand=primary_category)."
+      },
+      {
+        "id": "segments",
+        "scope": "item",
+        "tsType": "Array<{ type: \"markdown\"; value: string } | { type: \"cta\"; config: { content: string; type: \"preset\" | \"custom\"; slug?: string; buttonText?: string; href?: string } } | { type: \"faq\"; config: { title?: string; items: Array<{ question: string; answer: string }> } } | { type: \"toggle\"; config: { title: string; content: string } } | { type: \"callout\"; config: { tone: \"info\" | \"warning\" | \"tip\" | \"danger\"; title?: string; content: string } } | { type: \"embed\"; config: { url: string; embedType: \"youtube\" | \"vimeo\" | \"google-maps\" | \"figma\" | \"codepen\" | \"generic\" | \"video\"; assetId?: string; embedUrl?: string | null } } | { type: \"gallery\"; config: { cols: 2 | 3; items: Array<{ src: string; alt: string; assetId?: string }>; lightbox?: boolean } } | { type: \"audio\"; config: { src: string; title?: string; assetId?: string } } | { type: \"pdf\"; config: { src: string; title?: string; pageCount?: number; thumbnailUrl?: string; assetId?: string; downloadUrl?: string | null; display?: \"preview\" | \"card\" } } | { type: \"file\"; config: { assetId: string; name: string; size?: number; mimeType?: string; url?: string | null; downloadUrl?: string | null } }>",
+        "description": "Portable content segments (markdown, cta, faq, toggle, callout, embed, gallery, audio, pdf, file) with asset:<id> references expanded. pdf and file downloadUrl is an absolute URL on the Kanorio app host; it is null for pdf blocks and PDF file attachments when the site does not allow downloads (other file attachments always download); gallery lightbox is true when the site's blog inline zoom is on (default on)."
+      },
+      {
+        "id": "primary_author",
+        "scope": "expanded",
+        "tsType": "",
+        "targetCollectionKey": "authors",
+        "description": "The primary author, expanded with ?expand=authors or ?expand=primary_author."
+      },
+      {
+        "id": "primary_category",
+        "scope": "expanded",
+        "tsType": "",
+        "targetCollectionKey": "blog_categories",
+        "description": "The primary category, expanded with ?expand=categories or ?expand=primary_category."
+      },
+      {
+        "id": "share_image",
+        "scope": "fieldData",
+        "tsType": "{ url: string; alt: string | null; source: \"chosen\" | \"cover\" | \"title_card\" | \"body_image\"; width: number | null; height: number | null } | null",
+        "description": "The image to use as og:image, ready to use: the share image the author chose (cropped to 1200x630 the way they framed it), else the cover, else the title card Kanorio generates, else the first image in the body (the watermarked version when the site watermarks article images). null when the post has none. Same image the hosted site uses. alt is the alt text the author wrote for the share image, else the image's own alt text from the media library (none for a title card). source says where the image came from: chosen (the share image the author picked), cover, title_card (generated by Kanorio from the title) or body_image (the first image in the body). When you use share_image as a thumbnail on a list card, skip title_card: the card already shows the title. width and height are the pixel size url delivers, for og:image:width and og:image:height: 1200x630 for a title card or a cropped image, or the largest box of that shape the image holds when the image (or the part the author framed) is smaller; null for an external URL or an SVG. To resize, pass url to imageUrl, srcSet or kanorioImageLoader from @kanorio/sdk: they keep the author's crop."
+      },
+      {
+        "id": "toc",
+        "scope": "item",
+        "tsType": "Array<{ id: string; label: string; level: 2 | 3 }>",
+        "description": "Table of contents built from H2/H3 headings; ids match the anchors in contentHtml."
+      },
+      {
+        "id": "contentHtml",
+        "scope": "item",
+        "tsType": "string",
+        "when": "formats includes html",
+        "description": "Semantic HTML: native img/video/iframe tags with srcset and dimensions where known, data-kanorio-asset on Kanorio-hosted media, data-kanorio-lightbox on every image that is not inside a link when the site's blog inline zoom is on (default on), and PDF/file download links (absolute URLs on the Kanorio app host) when the site allows downloads; block wrappers still use kanorio-* classes (cta, faq, table scroll shell)."
+      },
+      {
+        "id": "plaintext",
+        "scope": "item",
+        "tsType": "string",
+        "when": "formats includes plaintext",
+        "description": "Plain-text rendering of the article body (for search indexes and excerpts)."
+      }
+    ],
+    "itemCount": 0,
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+]

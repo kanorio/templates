@@ -1,0 +1,23 @@
+---
+// src/pages/[...lang]/contact.astro
+import Base from "../../layouts/Base.astro";
+import { localeOf } from "../../lib/locales";
+
+const locale = localeOf(Astro.params.lang);
+if (!locale) return Astro.rewrite("/404");
+// The id of a form in the Kanorio dashboard (Marketing › Forms). A form id is not a secret
+const formId = import.meta.env.PUBLIC_KANORIO_CONTACT_FORM_ID;
+---
+
+<Base title="Contact" locale={locale}>
+  <h1>Contact</h1>
+  {
+    formId ? (
+      // The form element draws its buttons and messages in the language of <html lang>; the questions come as written in the
+      // primary language. For translated questions, build the form with forms.client({ locale }) (see the Forms guide)
+      <kanorio-form site-url={import.meta.env.PUBLIC_KANORIO_SITE_URL} form-id={formId} />
+    ) : (
+      <p>Set PUBLIC_KANORIO_CONTACT_FORM_ID to show the contact form.</p>
+    )
+  }
+</Base>

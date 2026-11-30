@@ -1,0 +1,50 @@
+---
+// src/pages/projects/[slug].astro
+import { image, seoMetadata } from "@kanorio/sdk";
+import KanorioImage from "../../components/KanorioImage.astro";
+import Base from "../../layouts/Base.astro";
+import { kanorio } from "../../lib/kanorio";
+import { assetIdOf, readSections } from "../../lib/sections";
+import { siteInfo } from "../../lib/site";
+import type { KanorioCollectionsMap } from "../../types/kanorio";
+
+const [data, site] = await Promise.all([
+  kanorio<KanorioCollectionsMap["projects"]["single"]>(`/collections/projects/items/${encodeURIComponent(Astro.params.slug ?? "")}`, Astro.cookies),
+  siteInfo(Astro.cookies),
+]);
+if (!data) return Astro.rewrite("/404");
+const { item, assets } = data;
+const cover = image.resolve(item.fieldData.cover, assets);
+// An item of a collection with a pathTemplate has `fieldData.seo` with the fallbacks applied: same rules as a blog post
+// Canonical and share links use the front end's address from Kanorio; until the owner enters it, the address this request came in on
+const seo = seoMetadata(item, { siteUrl: site.homeUrl ?? Astro.url.origin });
+---
+
+<Base seo={seo}>
+  <article>
+    <h1>{item.fieldData.name}</h1>
+    {cover && <KanorioImage image={cover} sizes="(min-width: 800px) 768px, 100vw" />}
+    {
+      readSections(item.fieldData.sections).map((section) => {
+        if (section.type === "text") {
+          return (
+            <section>
+              {section.heading && <h2>{section.heading}</h2>}
+              <p>{section.text}</p>
+            </section>
+          );
+        }
+        // `asset:<id>` inside a json value: Kanorio resolved it into `assets`
+        const picture = image.resolve(assetIdOf(section.image), assets);
+        return (
+          picture && (
+            <figure>
+              <KanorioImage image={picture} sizes="(min-width: 800px) 768px, 100vw" />
+              {section.caption && <figcaption>{section.caption}</figcaption>}
+            </figure>
+          )
+        );
+      })
+    }
+  </article>
+</Base>

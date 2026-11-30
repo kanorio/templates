@@ -1,0 +1,38 @@
+---
+// src/pages/[...lang]/blog/[slug].astro
+import { image, seoMetadata } from "@kanorio/sdk";
+import KanorioImage from "../../../components/KanorioImage.astro";
+import ZoomableHtml from "../../../components/ZoomableHtml.astro";
+import Base from "../../../layouts/Base.astro";
+import { kanorio } from "../../../lib/kanorio";
+import { SITE, href, localeOf, withLocale } from "../../../lib/locales";
+import { siteInfo } from "../../../lib/site";
+import type { KanorioCollectionsMap } from "../../../types/kanorio";
+
+const locale = localeOf(Astro.params.lang);
+if (!locale) return Astro.rewrite("/404");
+const slug = Astro.params.slug ?? "";
+const [data, site] = await Promise.all([
+  kanorio<KanorioCollectionsMap["blog"]["single"]>(
+    withLocale(`/collections/blog/items/${encodeURIComponent(slug)}?expand=authors,categories&formats=html`, locale),
+    Astro.cookies
+  ),
+  siteInfo(locale, Astro.cookies),
+]);
+if (!data) return Astro.rewrite("/404");
+const { item, assets } = data;
+// Each language can have its own slug. Asked with another language's slug, Kanorio returns this language's: go there for good
+if (item.slug !== slug) return Astro.redirect(href(`/blog/${item.slug}`, locale), 308);
+const cover = image.resolve(item.fieldData.cover_image, assets);
+// The item's own path and localePaths give the canonical and hreflang: pass them as they come, with the language of the URL.
+// Canonical and hreflang use the front end's address from Kanorio; until the owner enters it, the address this request came in on
+const seo = seoMetadata(item, { siteUrl: site.homeUrl ?? Astro.url.origin, site: SITE, requestLocale: locale });
+---
+
+<Base seo={seo} locale={locale}>
+  <article>
+    <h1>{item.fieldData.title}</h1>
+    {cover && <KanorioImage image={cover} sizes="(min-width: 800px) 768px, 100vw" />}
+    {item.contentHtml && <ZoomableHtml html={item.contentHtml} />}
+  </article>
+</Base>
