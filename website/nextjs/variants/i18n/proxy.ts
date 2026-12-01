@@ -2,11 +2,12 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { requestLocaleOf } from "@kanorio/sdk";
 import { createKanorioMiddleware } from "@kanorio/sdk/edge";
+import { serverKey } from "@kanorio/sdk/server";
 import { SITE } from "@/lib/locales";
 
 const kanorioEdge = createKanorioMiddleware({
   siteUrl: process.env.NEXT_PUBLIC_KANORIO_SITE_URL!,
-  serverKey: process.env.KANORIO_SERVER_KEY,
+  serverKey: serverKey(process.env.KANORIO_SERVER_KEY),
 });
 
 // Not pages, so they keep their own address: the route handlers under /api, Next.js and host internals, /.well-known, and any

@@ -28,7 +28,7 @@ const previewing = isValidPreviewTokenFormat(Astro.cookies.get(PREVIEW_COOKIE_NA
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <link rel="stylesheet" href="https://js.kanorio.com/elements/v1/elements.css" />
+    <link rel="stylesheet" href="https://js.kanorio.com/elements/v2/elements.css" />
     {seo?.description && <meta name="description" content={seo.description} />}
     {seo?.canonical && <link rel="canonical" href={seo.canonical} />}
     {Object.entries(seo?.languages ?? {}).map(([hreflang, href]) => <link rel="alternate" hreflang={hreflang} href={href} />)}
@@ -57,6 +57,6 @@ const previewing = isValidPreviewTokenFormat(Astro.cookies.get(PREVIEW_COOKIE_NA
       first time it appears on a page. The CDN build also runs the form's bot check worker from another origin, which a bundler
       does not do for the npm package
     -->
-    <script type="module" src="https://js.kanorio.com/elements/v1/kanorio-elements.js" is:inline></script>
+    <script type="module" src="https://js.kanorio.com/elements/v2/kanorio-elements.js" is:inline></script>
   </body>
 </html>

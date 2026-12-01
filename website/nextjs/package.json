@@ -10,14 +10,14 @@
     "mock": "node mock/delivery.mjs"
   },
   "dependencies": {
-    "@kanorio/elements": "^1.8.0",
-    "@kanorio/sdk": "^1.2.0",
+    "@kanorio/elements": "^2.0.0",
+    "@kanorio/sdk": "^2.0.0",
     "next": "16.4.5",
     "react": "^19.2.1",
     "react-dom": "^19.2.1"
   },
   "devDependencies": {
-    "@kanorio/cli": "^1.2.0",
+    "@kanorio/cli": "^2.0.0",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",

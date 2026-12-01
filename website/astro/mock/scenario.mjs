@@ -5,7 +5,7 @@
 //   --i18n  the multilingual variant (variants/i18n): Spanish pages, hreflang and the redirects between languages
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -96,6 +96,17 @@ async function browserChecks() {
   const browser = await chromium.launch();
   try {
     const tab = await browser.newPage();
+    // Kanorio's own package checks pass the Elements build they are about to publish: the CDN script is served from it
+    // instead of https://js.kanorio.com, so this checks the release itself (a new major path exists only once it is published)
+    const elementsDir = process.env.KANORIO_ELEMENTS_CDN_DIR;
+    if (elementsDir) {
+      await tab.route(/^https:\/\/js\.kanorio\.com\/elements\/[^/]+\/(.+)$/, async (route) => {
+        const file = join(elementsDir, new URL(route.request().url()).pathname.split("/").slice(3).join("/"));
+        if (!file.startsWith(elementsDir) || !existsSync(file)) return route.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" } });
+        const type = file.endsWith(".css") ? "text/css" : "text/javascript";
+        await route.fulfill({ status: 200, body: readFileSync(file), headers: { "content-type": type, "access-control-allow-origin": "*" } });
+      });
+    }
     const failedRequests = [];
     tab.on("requestfailed", (request) => failedRequests.push(`${request.url()} (${request.failure()?.errorText})`));
     tab.on("response", (response) => {

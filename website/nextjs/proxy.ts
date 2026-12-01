@@ -1,10 +1,11 @@
 // proxy.ts
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { createKanorioMiddleware } from "@kanorio/sdk/edge";
+import { serverKey } from "@kanorio/sdk/server";
 
 const kanorioEdge = createKanorioMiddleware({
   siteUrl: process.env.NEXT_PUBLIC_KANORIO_SITE_URL!,
-  serverKey: process.env.KANORIO_SERVER_KEY,
+  serverKey: serverKey(process.env.KANORIO_SERVER_KEY),
 });
 
 export function proxy(request: NextRequest, event: NextFetchEvent) {

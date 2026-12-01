@@ -1,12 +1,13 @@
 // src/middleware.ts
 import { defineMiddleware } from "astro:middleware";
 import { createKanorioMiddleware } from "@kanorio/sdk/edge";
+import { serverKey } from "@kanorio/sdk/server";
 
 // The dashboard's redirects and AI crawler rules, the IndexNow key file, and reports of AI crawler visits (they need the
 // server key, read at runtime on the server)
 const kanorioEdge = createKanorioMiddleware({
   siteUrl: import.meta.env.PUBLIC_KANORIO_SITE_URL,
-  serverKey: process.env.KANORIO_SERVER_KEY,
+  serverKey: serverKey(process.env.KANORIO_SERVER_KEY),
 });
 
 export const onRequest = defineMiddleware(async (context, next) => {
