@@ -11,11 +11,11 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",
-    "@kanorio/sdk": "^2.0.0",
+    "@kanorio/sdk": "^2.1.0",
     "astro": "7.4.13"
   },
   "devDependencies": {
-    "@kanorio/cli": "^2.0.0",
+    "@kanorio/cli": "^2.1.0",
     "typescript": "^5.9"
   },
   "engines": {

@@ -8,6 +8,7 @@
 import type { ReactNode } from "react";
 import type { BlogItem, DeliveryAssetMap } from "@/types/kanorio";
 import { ZoomableHtml, ZoomableImage } from "@/components/zoom";
+import { SocialPost } from "@/components/social-posts";
 
 type Segment = NonNullable<BlogItem["segments"]>[number];
 type Config<T extends Exclude<Segment["type"], "markdown">> = Extract<Segment, { type: T; config: unknown }>["config"];
@@ -47,7 +48,13 @@ function Embed({ config, assets }: { config: Config<"embed">; assets: DeliveryAs
       </video>
     );
   }
+  // A post on X, Instagram, Threads or Facebook: the platform's script draws it (`embedUrl` is null for these)
+  if (config.embedType === "x" || config.embedType === "instagram" || config.embedType === "threads" || config.embedType === "facebook") {
+    return <SocialPost url={config.url} embedType={config.embedType} />;
+  }
   if (config.embedUrl && config.embedType !== "generic") {
+    // A TikTok video is portrait
+    const portrait = config.embedType === "tiktok";
     return (
       <iframe
         src={config.embedUrl}
@@ -55,7 +62,7 @@ function Embed({ config, assets }: { config: Config<"embed">; assets: DeliveryAs
         loading="lazy"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
-        style={{ width: "100%", aspectRatio: "16 / 9", border: 0 }}
+        style={portrait ? { display: "block", width: "100%", maxWidth: 325, aspectRatio: "9 / 16", margin: "0 auto", border: 0 } : { width: "100%", aspectRatio: "16 / 9", border: 0 }}
       />
     );
   }

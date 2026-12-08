@@ -1,6 +1,9 @@
 ---
 // src/components/ZoomableHtml.astro
-// `contentHtml` with a zoom view on the images the site owner marked with `data-kanorio-lightbox` (never an image inside a link)
+// `contentHtml` with a zoom view on the images the site owner marked with `data-kanorio-lightbox` (never an image inside a link).
+// Posts from X, Instagram, Threads and Facebook arrive as the platform's embed markup (a link to the post until the platform's
+// script runs); the script below loads only the scripts the article needs. With a Content-Security-Policy, allow
+// https://platform.twitter.com https://www.instagram.com https://www.threads.com https://connect.facebook.net https://www.facebook.com
 interface Props {
   html: string;
 }
@@ -16,6 +19,18 @@ const { html } = Astro.props;
   import { image } from "@kanorio/sdk";
 
   const MARKED = 'img[data-kanorio-lightbox="true"]';
+  const SOCIAL_SCRIPTS: Record<string, string> = {
+    x: "https://platform.twitter.com/widgets.js",
+    instagram: "https://www.instagram.com/embed.js",
+    threads: "https://www.threads.com/embed.js",
+    facebook: "https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v26.0",
+  };
+  type PlatformWindow = Window & {
+    twttr?: { widgets?: { load?: (element?: HTMLElement) => void } };
+    instgrm?: { Embeds?: { process?: () => void } };
+    FB?: { XFBML?: { parse?: (element?: HTMLElement) => void } };
+  };
+
   for (const body of document.querySelectorAll<HTMLElement>("[data-zoomable]")) {
     const view = body.nextElementSibling as HTMLDialogElement;
     const zoomed = view.querySelector("img")!;
@@ -39,5 +54,44 @@ const { html } = Astro.props;
       if ((event.key === "Enter" || event.key === " ") && open(event.target)) event.preventDefault();
     });
     view.addEventListener("click", () => view.close());
+
+    // Social posts: each platform's script turns its markup into the post (TikTok is an iframe and needs none)
+    void mountSocialPosts(body);
+  }
+
+  const loading = new Map<string, Promise<boolean>>();
+  function loadScript(src: string): Promise<boolean> {
+    if (!loading.has(src)) {
+      loading.set(
+        src,
+        new Promise((resolve) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          script.onload = () => resolve(true);
+          script.onerror = () => resolve(false);
+          document.body.appendChild(script);
+        })
+      );
+    }
+    return loading.get(src)!;
+  }
+
+  async function mountSocialPosts(body: HTMLElement) {
+    const has = (platform: string) => body.querySelector(`.kanorio-embed[data-embed-type="${platform}"]`) !== null;
+    const render = (platform: string) => {
+      const w = window as PlatformWindow;
+      if (platform === "x") w.twttr?.widgets?.load?.(body);
+      else if (platform === "facebook") w.FB?.XFBML?.parse?.(body);
+      else w.instgrm?.Embeds?.process?.();
+    };
+    await Promise.all(
+      ["x", "instagram", "threads"].filter(has).map(async (platform) => {
+        if (await loadScript(SOCIAL_SCRIPTS[platform]!)) render(platform);
+      })
+    );
+    // Facebook's SDK must come after Instagram's and Threads' embed.js: loaded first (or at the same time), it stops them
+    // from starting and none of their posts appear
+    if (has("facebook") && (await loadScript(SOCIAL_SCRIPTS.facebook!))) render("facebook");
   }
 </script>

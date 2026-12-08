@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { image } from "@kanorio/sdk";
+import { mountSocialPosts } from "@/components/social-posts";
 
 // Body images use the display size; the zoom view asks Kanorio for a larger one (never enlarged past the original)
 const ZOOM_WIDTH = 2560;
@@ -52,18 +53,21 @@ const MARKED = 'img[data-kanorio-lightbox="true"]';
 /**
  * `contentHtml` with the zoom view on the images the site owner marked with `data-kanorio-lightbox`.
  * Images inside a link are never marked: a click on them follows the link.
+ * Posts from X, Instagram, Threads and Facebook are shown with the platform's script (components/social-posts.tsx).
  */
 export function ZoomableHtml({ html }: { html: string }) {
   const body = useRef<HTMLDivElement>(null);
   const [zoomed, setZoomed] = useState<Zoomed | null>(null);
 
-  // The marked images become reachable and usable from the keyboard
+  // The marked images become reachable and usable from the keyboard; posts from X, Instagram, Threads and Facebook load their platform's script
   useEffect(() => {
-    for (const img of body.current?.querySelectorAll<HTMLImageElement>(MARKED) ?? []) {
+    if (!body.current) return;
+    for (const img of body.current.querySelectorAll<HTMLImageElement>(MARKED)) {
       img.tabIndex = 0;
       img.setAttribute("role", "button");
       img.style.cursor = "zoom-in";
     }
+    mountSocialPosts(body.current);
   }, [html]);
 
   const open = (target: EventTarget) => {
