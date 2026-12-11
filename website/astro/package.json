@@ -10,9 +10,9 @@
     "mock": "node mock/delivery.mjs"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.14",
+    "@astrojs/node": "^11.2.0",
     "@kanorio/sdk": "^2.1.0",
-    "astro": "7.4.13"
+    "astro": "^7.5.0"
   },
   "devDependencies": {
     "@kanorio/cli": "^2.1.0",
